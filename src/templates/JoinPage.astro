@@ -1,7 +1,8 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { localizedHref, t, type Locale } from '../i18n/ui';
+import { contactEmail, membershipFormUrl } from '../data/contact';
+import { t, type Locale } from '../i18n/ui';
 import { getPage } from '../lib/content';
 
 interface Props {
@@ -15,7 +16,7 @@ const { Content } = await render(page);
 const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY || 'YOUR_WEB3FORMS_ACCESS_KEY';
 const configured = accessKey !== 'YOUR_WEB3FORMS_ACCESS_KEY';
 const submitted = new URLSearchParams(Astro.url.search).has('sent');
-const redirect = `${Astro.site ?? Astro.url.origin}${localizedHref(locale, 'join')}?sent=1`;
+const redirect = `${Astro.site ?? Astro.url.origin}${Astro.url.pathname}?sent=1`;
 
 const inputClass =
   'w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-slate-400 focus:border-teal';
@@ -43,8 +44,16 @@ const interests = ['science', 'policy', 'community', 'diaspora'] as const;
       <div class="prose-content mt-6"><Content /></div>
       <div class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h3 class="font-bold text-ink">{t(locale, 'join.contactTitle')}</h3>
-        <a class="mt-2 inline-block text-teal hover:text-ink" href={`mailto:${page.data.contactEmail ?? 'info@udrugapenkala.hr'}`}>
-          {page.data.contactEmail ?? 'info@udrugapenkala.hr'}
+        <a class="mt-2 inline-block text-teal hover:text-ink" href={`mailto:${contactEmail}`}>
+          {contactEmail}
+        </a>
+        <a
+          class="mt-4 inline-flex items-center gap-1 text-sm font-bold text-teal hover:text-ink"
+          href={membershipFormUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t(locale, 'join.googleForm')} <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>

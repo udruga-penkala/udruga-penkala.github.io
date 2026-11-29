@@ -1,4 +1,6 @@
 ---
+import { contactEmail, socialLinks } from '../data/contact';
+import { siteStructure, structureTitle } from '../data/site-structure';
 import { localizedHref, t, type Locale } from '../i18n/ui';
 
 interface Props {
@@ -6,39 +8,39 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const explore = ['about', 'initiatives', 'events', 'blog', 'join'] as const;
-const socials = [
-  { label: 'Instagram', href: 'https://www.instagram.com/' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-  { label: 'YouTube', href: 'https://www.youtube.com/' },
-];
 ---
 
 <footer class="mt-20 border-t border-slate-200 bg-white">
   <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
     <div class="md:col-span-2">
       <div class="flex items-center gap-3">
-        <span class="grid h-10 w-10 place-items-center rounded-lg bg-ink text-lg font-extrabold text-white">
-          P<span class="text-accent">.</span>
-        </span>
+        <img src="/images/penlogo.png" alt="" class="h-10 w-10 object-contain" />
         <span class="font-extrabold text-ink">Udruga Penkala</span>
       </div>
       <p class="mt-4 max-w-md text-sm leading-relaxed text-slate-600">{t(locale, 'footer.tagline')}</p>
       <p class="mt-2 text-xs text-slate-400">{t(locale, 'footer.nonprofit')}</p>
+      <a class="mt-4 inline-block text-sm font-bold text-teal hover:text-ink" href={`mailto:${contactEmail}`}>
+        {contactEmail}
+      </a>
     </div>
 
     <div>
       <h2 class="text-sm font-bold uppercase tracking-wider text-ink">{t(locale, 'footer.explore')}</h2>
       <ul class="mt-4 space-y-2 text-sm text-slate-600">
         {
-          explore.map((path) => (
+          siteStructure.map((node) => (
             <li>
-              <a class="hover:text-teal" href={localizedHref(locale, path)}>
-                {t(locale, `nav.${path}`)}
+              <a class="hover:text-teal" href={localizedHref(locale, node.path)}>
+                {structureTitle(node, locale)}
               </a>
             </li>
           ))
         }
+        <li>
+          <a class="hover:text-teal" href={localizedHref(locale, 'kontakt')}>
+            {t(locale, 'nav.contact')}
+          </a>
+        </li>
       </ul>
     </div>
 
@@ -46,7 +48,7 @@ const socials = [
       <h2 class="text-sm font-bold uppercase tracking-wider text-ink">{t(locale, 'footer.connect')}</h2>
       <ul class="mt-4 space-y-2 text-sm text-slate-600">
         {
-          socials.map((social) => (
+          socialLinks.map((social) => (
             <li>
               <a class="hover:text-teal" href={social.href} target="_blank" rel="noopener noreferrer">
                 {social.label} <span aria-hidden="true">↗</span>
@@ -54,9 +56,6 @@ const socials = [
             </li>
           ))
         }
-        <li>
-          <a class="hover:text-teal" href="mailto:info@udrugapenkala.hr">info@udrugapenkala.hr</a>
-        </li>
       </ul>
     </div>
   </div>

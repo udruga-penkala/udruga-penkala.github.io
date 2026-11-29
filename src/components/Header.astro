@@ -1,5 +1,6 @@
 ---
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import { descendantsOf, siteStructure, structureTitle, type StructureNode } from '../data/site-structure';
 import { localizedHref, t, type Locale } from '../i18n/ui';
 
 interface Props {
@@ -9,26 +10,20 @@ interface Props {
 const { locale } = Astro.props;
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
-const nav = [
-  { key: 'nav.about', path: 'about' },
-  { key: 'nav.initiatives', path: 'initiatives' },
-  { key: 'nav.events', path: 'events' },
-  { key: 'nav.blog', path: 'blog' },
-  { key: 'nav.join', path: 'join' },
-] as const;
-
 function isActive(path: string) {
   const href = localizedHref(locale, path).replace(/\/+$/, '') || '/';
   return pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+}
+
+function href(node: StructureNode) {
+  return localizedHref(locale, node.path);
 }
 ---
 
 <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
     <a href={localizedHref(locale)} class="flex items-center gap-3" aria-label="Udruga Penkala — home">
-      <span class="grid h-10 w-10 place-items-center rounded-lg bg-ink text-lg font-extrabold text-white shadow-sm">
-        P<span class="text-accent">.</span>
-      </span>
+      <img src="/images/penlogo.png" alt="" class="h-10 w-10 shrink-0 object-contain" />
       <span class="flex flex-col leading-tight">
         <span class="text-base font-extrabold tracking-tight text-ink">Udruga Penkala</span>
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -37,20 +32,53 @@ function isActive(path: string) {
       </span>
     </a>
 
-    <nav class="hidden items-center gap-1 lg:flex" aria-label={t(locale, 'nav.menu')}>
+    <nav class="hidden items-center gap-0.5 lg:flex" aria-label={t(locale, 'nav.menu')}>
       {
-        nav.map((item) => (
-          <a
-            href={localizedHref(locale, item.path)}
-            aria-current={isActive(item.path) ? 'page' : undefined}
-            class:list={[
-              'rounded-md px-3 py-2 text-sm font-semibold transition',
-              isActive(item.path) ? 'bg-slate-100 text-ink' : 'text-slate-600 hover:text-teal',
-            ]}
-          >
-            {t(locale, item.key)}
-          </a>
-        ))
+        siteStructure.map((node) => {
+          const children = descendantsOf(node);
+          return (
+            <div class="group relative">
+              <a
+                href={href(node)}
+                aria-current={isActive(node.path) ? 'page' : undefined}
+                class:list={[
+                  'inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-semibold transition',
+                  isActive(node.path) ? 'bg-slate-100 text-ink' : 'text-slate-600 hover:text-teal',
+                ]}
+              >
+                {structureTitle(node, locale)}
+                {children.length > 0 && <span aria-hidden="true" class="text-[10px] text-slate-400">▼</span>}
+              </a>
+              {children.length > 0 && (
+                <div class="invisible absolute left-0 top-full z-50 w-72 rounded-xl border border-slate-200 bg-white p-2 opacity-0 shadow-xl transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <a
+                    href={href(node)}
+                    class="block rounded-md px-3 py-2 text-sm font-bold text-ink hover:bg-slate-50"
+                  >
+                    {structureTitle(node, locale)} →
+                  </a>
+                  <ul class="mt-1 max-h-[70vh] overflow-y-auto">
+                    {children.map(({ node: child, depth }) => (
+                      <li>
+                        <a
+                          href={href(child)}
+                          aria-current={isActive(child.path) ? 'page' : undefined}
+                          class:list={[
+                            'block rounded-md px-3 py-1.5 text-sm hover:bg-slate-50 hover:text-teal',
+                            depth > 1 ? 'pl-6 text-slate-500' : 'font-medium text-slate-700',
+                            isActive(child.path) ? 'bg-slate-100 text-ink' : '',
+                          ]}
+                        >
+                          {structureTitle(child, locale)}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          );
+        })
       }
     </nav>
 
@@ -71,20 +99,44 @@ function isActive(path: string) {
     </div>
   </div>
 
-  <nav id="mobile-nav" class="hidden border-t border-slate-100 bg-white px-4 pb-4 pt-2 lg:hidden" aria-label={t(locale, 'nav.menu')}>
+  <nav id="mobile-nav" class="hidden max-h-[75vh] overflow-y-auto border-t border-slate-100 bg-white px-4 pb-4 pt-2 lg:hidden" aria-label={t(locale, 'nav.menu')}>
+    <a
+      href={localizedHref(locale)}
+      class="block rounded-md px-3 py-2.5 text-sm font-semibold text-slate-600"
+    >
+      {t(locale, 'nav.home')}
+    </a>
     {
-      nav.map((item) => (
-        <a
-          href={localizedHref(locale, item.path)}
-          aria-current={isActive(item.path) ? 'page' : undefined}
-          class:list={[
-            'block rounded-md px-3 py-2.5 text-sm font-semibold',
-            isActive(item.path) ? 'bg-slate-100 text-ink' : 'text-slate-600',
-          ]}
-        >
-          {t(locale, item.key)}
-        </a>
-      ))
+      siteStructure.map((node) => {
+        const children = descendantsOf(node);
+        return (
+          <details class="border-b border-slate-100 last:border-0">
+            <summary class="flex cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-sm font-semibold text-slate-700">
+              <a href={href(node)} class="flex-1">
+                {structureTitle(node, locale)}
+              </a>
+              {children.length > 0 && <span aria-hidden="true" class="text-xs text-slate-400">▼</span>}
+            </summary>
+            {children.length > 0 && (
+              <ul class="pb-2">
+                {children.map(({ node: child, depth }) => (
+                  <li>
+                    <a
+                      href={href(child)}
+                      class:list={[
+                        'block rounded-md px-3 py-2 text-sm text-slate-600',
+                        depth > 1 ? 'pl-6' : '',
+                      ]}
+                    >
+                      {structureTitle(child, locale)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+        );
+      })
     }
   </nav>
 </header>
