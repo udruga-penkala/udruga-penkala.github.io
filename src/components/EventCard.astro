@@ -1,0 +1,34 @@
+---
+import type { Locale } from '../i18n/ui';
+import { detailHref, formatDate, seriesLabel, slugOf, type EventEntry } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  event: EventEntry;
+}
+
+const { locale, event } = Astro.props;
+---
+
+<article
+  data-item-category={event.data.series}
+  class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+>
+  <a href={detailHref(locale, 'events', slugOf(event))} class="block h-full">
+    <img src={event.data.coverImage} alt="" loading="lazy" class="h-44 w-full object-cover" />
+    <div class="flex h-[calc(100%-11rem)] flex-col p-5">
+      <div class="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold">
+        <span class="rounded-full bg-teal/10 px-2.5 py-1 text-teal">{seriesLabel(locale, event.data.series)}</span>
+        <time datetime={event.data.eventDate.toISOString()} class="text-slate-500">
+          {formatDate(event.data.eventDate, locale, true)}
+        </time>
+      </div>
+      <h3 class="text-lg font-bold leading-snug text-ink group-hover:text-teal">{event.data.title}</h3>
+      <p class="mt-2 line-clamp-3 text-sm text-slate-600">{event.data.description}</p>
+      <div class="mt-auto flex items-center justify-between pt-4 text-xs font-semibold text-slate-500">
+        <span>◉ {event.data.location}</span>
+        {event.data.youtubeId && <span class="text-teal" aria-label="Video available">▶</span>}
+      </div>
+    </div>
+  </a>
+</article>

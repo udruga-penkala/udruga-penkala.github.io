@@ -1,0 +1,171 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EventCard from '../components/EventCard.astro';
+import BlogCard from '../components/BlogCard.astro';
+import InitiativeCard from '../components/InitiativeCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import YouTubeEmbed from '../components/YouTubeEmbed.astro';
+import { localizedHref, t, type Locale } from '../i18n/ui';
+import {
+  detailHref,
+  formatDate,
+  getEvents,
+  getInitiatives,
+  getPage,
+  getPosts,
+  slugOf,
+  splitEvents,
+} from '../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const [page, posts, events, initiatives] = await Promise.all([
+  getPage(locale, 'home'),
+  getPosts(locale),
+  getEvents(locale),
+  getInitiatives(locale),
+]);
+const { Content } = await render(page);
+const { upcoming } = splitEvents(events);
+
+const highlights = [
+  ...posts
+    .filter((post) => post.data.youtubeId)
+    .map((post) => ({
+      title: post.data.title,
+      youtubeId: post.data.youtubeId!,
+      date: post.data.pubDate,
+      href: detailHref(locale, 'blog', slugOf(post)),
+    })),
+  ...events
+    .filter((event) => event.data.youtubeId)
+    .map((event) => ({
+      title: event.data.title,
+      youtubeId: event.data.youtubeId!,
+      date: event.data.eventDate,
+      href: detailHref(locale, 'events', slugOf(event)),
+    })),
+]
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .slice(0, 2);
+---
+
+<BaseLayout locale={locale} title={page.data.title} description={page.data.lead}>
+  <section class="relative overflow-hidden bg-ink text-white">
+    <div class="absolute inset-0 opacity-20" aria-hidden="true">
+      <div class="absolute -right-24 -top-32 h-96 w-96 rounded-full bg-teal blur-3xl"></div>
+      <div class="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-accent blur-3xl"></div>
+    </div>
+    <div class="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+      <p class="text-sm font-bold uppercase tracking-[0.2em] text-accent">
+        {page.data.eyebrow ?? t(locale, 'home.eyebrow')}
+      </p>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl">
+        {page.data.heading ?? page.data.title}
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">{page.data.lead}</p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a
+          href={page.data.primaryCtaUrl ?? localizedHref(locale, 'join')}
+          class="rounded-full bg-accent px-6 py-3 text-sm font-bold text-ink transition hover:bg-white"
+        >
+          {page.data.primaryCtaLabel ?? t(locale, 'home.ctaPrimary')}
+        </a>
+        <a
+          href={page.data.secondaryCtaUrl ?? localizedHref(locale, 'initiatives')}
+          class="rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white transition hover:border-white hover:bg-white/10"
+        >
+          {page.data.secondaryCtaLabel ?? t(locale, 'home.ctaSecondary')}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    {
+      page.data.missionTitle && (
+        <section class="grid gap-8 border-b border-slate-200 py-16 sm:py-20 lg:grid-cols-3">
+          <div class="lg:col-span-1">
+            <p class="text-sm font-bold uppercase tracking-widest text-teal">{t(locale, 'about.kicker')}</p>
+            <h2 class="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">{page.data.missionTitle}</h2>
+          </div>
+          <div class="prose-content lg:col-span-2">
+            <p class="text-lg font-medium leading-relaxed text-ink">{page.data.missionLead}</p>
+            <Content />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="py-16 sm:py-20">
+      <SectionHeading
+        locale={locale}
+        eyebrow={t(locale, 'home.eventsKicker')}
+        title={t(locale, 'home.eventsTitle')}
+        href={localizedHref(locale, 'events')}
+      />
+      {
+        upcoming.length > 0 ? (
+          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {upcoming.slice(0, 3).map((event) => <EventCard locale={locale} event={event} />)}
+          </div>
+        ) : (
+          <p class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-slate-600">
+            {t(locale, 'events.empty')}
+          </p>
+        )
+      }
+    </section>
+
+    <section class="py-16 sm:py-20">
+      <SectionHeading
+        locale={locale}
+        eyebrow={t(locale, 'home.initiativesKicker')}
+        title={t(locale, 'home.initiativesTitle')}
+        href={localizedHref(locale, 'initiatives')}
+      />
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {initiatives.slice(0, 3).map((initiative) => <InitiativeCard locale={locale} initiative={initiative} />)}
+      </div>
+    </section>
+
+    <section class="py-16 sm:py-20">
+      <SectionHeading
+        locale={locale}
+        eyebrow={t(locale, 'home.blogKicker')}
+        title={t(locale, 'home.blogTitle')}
+        href={localizedHref(locale, 'blog')}
+      />
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.slice(0, 3).map((post) => <BlogCard locale={locale} post={post} />)}
+      </div>
+    </section>
+
+    {
+      highlights.length > 0 && (
+        <section class="pb-16 sm:pb-24">
+          <SectionHeading locale={locale} eyebrow="YouTube" title={t(locale, 'home.videoTitle')} />
+          <div class="grid gap-6 sm:grid-cols-2">
+            {highlights.map((item) => (
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <YouTubeEmbed id={item.youtubeId} title={item.title} />
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <a href={item.href} class="font-bold text-ink hover:text-teal">
+                    {item.title}
+                  </a>
+                  <time datetime={item.date.toISOString()} class="text-xs text-slate-500">
+                    {formatDate(item.date, locale)}
+                  </time>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

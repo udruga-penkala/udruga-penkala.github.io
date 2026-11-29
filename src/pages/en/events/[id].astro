@@ -1,0 +1,12 @@
+---
+import EventDetailPage from '../../../templates/EventDetailPage.astro';
+import { getEventPaths, type EventEntry } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return getEventPaths('en');
+}
+
+const { entry } = Astro.props as { entry: EventEntry };
+---
+
+<EventDetailPage locale="en" entry={entry} />

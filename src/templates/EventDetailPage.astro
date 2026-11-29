@@ -1,0 +1,74 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import YouTubeEmbed from '../components/YouTubeEmbed.astro';
+import { localizedHref, t, type Locale } from '../i18n/ui';
+import { formatDate, seriesLabel, type EventEntry } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  entry: EventEntry;
+}
+
+const { locale, entry } = Astro.props;
+const { Content } = await render(entry);
+const { data } = entry;
+---
+
+<BaseLayout locale={locale} title={data.title} description={data.description}>
+  <article class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <a href={localizedHref(locale, 'events')} class="text-sm font-bold text-teal hover:text-ink">
+      ← {t(locale, 'common.back')}
+    </a>
+
+    <div class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <img src={data.coverImage} alt="" class="h-56 w-full object-cover sm:h-72" />
+      <div class="p-6 sm:p-10">
+        <span class="rounded-full bg-teal/10 px-3 py-1 text-xs font-bold text-teal">
+          {seriesLabel(locale, data.series)}
+        </span>
+        <h1 class="mt-5 text-3xl font-extrabold leading-tight text-ink sm:text-4xl">{data.title}</h1>
+        <p class="mt-4 text-lg text-slate-600">{data.description}</p>
+
+        <dl class="mt-8 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2">
+          <div>
+            <dt class="text-xs font-bold uppercase tracking-wider text-slate-400">{t(locale, 'events.date')}</dt>
+            <dd class="mt-1 font-semibold text-ink">
+              <time datetime={data.eventDate.toISOString()}>{formatDate(data.eventDate, locale, true)}</time>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase tracking-wider text-slate-400">{t(locale, 'events.location')}</dt>
+            <dd class="mt-1 font-semibold text-ink">{data.location}</dd>
+          </div>
+        </dl>
+
+        {
+          data.registrationUrl && (
+            <a
+              href={data.registrationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-8 inline-flex rounded-full bg-accent px-6 py-3 text-sm font-bold text-ink transition hover:bg-teal hover:text-white"
+            >
+              {t(locale, 'common.register')} ↗
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="prose-content mt-10 rounded-2xl bg-white p-6 shadow-sm sm:p-10">
+      <Content />
+    </div>
+
+    {
+      data.youtubeId && (
+        <section class="mt-12">
+          <h2 class="mb-4 text-xl font-extrabold text-ink">{t(locale, 'common.watch')}</h2>
+          <YouTubeEmbed id={data.youtubeId} title={data.title} />
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>

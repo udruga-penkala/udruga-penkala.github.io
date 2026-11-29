@@ -1,0 +1,106 @@
+---
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { localizedHref, t, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+const nav = [
+  { key: 'nav.about', path: 'about' },
+  { key: 'nav.initiatives', path: 'initiatives' },
+  { key: 'nav.events', path: 'events' },
+  { key: 'nav.blog', path: 'blog' },
+  { key: 'nav.join', path: 'join' },
+] as const;
+
+function isActive(path: string) {
+  const href = localizedHref(locale, path).replace(/\/+$/, '') || '/';
+  return pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+}
+---
+
+<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <a href={localizedHref(locale)} class="flex items-center gap-3" aria-label="Udruga Penkala — home">
+      <span class="grid h-10 w-10 place-items-center rounded-lg bg-ink text-lg font-extrabold text-white shadow-sm">
+        P<span class="text-accent">.</span>
+      </span>
+      <span class="flex flex-col leading-tight">
+        <span class="text-base font-extrabold tracking-tight text-ink">Udruga Penkala</span>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          {locale === 'hr' ? 'Mladi istraživači' : 'Young researchers'}
+        </span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-1 lg:flex" aria-label={t(locale, 'nav.menu')}>
+      {
+        nav.map((item) => (
+          <a
+            href={localizedHref(locale, item.path)}
+            aria-current={isActive(item.path) ? 'page' : undefined}
+            class:list={[
+              'rounded-md px-3 py-2 text-sm font-semibold transition',
+              isActive(item.path) ? 'bg-slate-100 text-ink' : 'text-slate-600 hover:text-teal',
+            ]}
+          >
+            {t(locale, item.key)}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <LanguageSwitcher locale={locale} />
+      <button
+        id="nav-toggle"
+        type="button"
+        class="grid h-9 w-9 place-items-center rounded-md border border-slate-200 text-ink lg:hidden"
+        aria-controls="mobile-nav"
+        aria-expanded="false"
+        aria-label={t(locale, 'nav.menu')}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="hidden border-t border-slate-100 bg-white px-4 pb-4 pt-2 lg:hidden" aria-label={t(locale, 'nav.menu')}>
+    {
+      nav.map((item) => (
+        <a
+          href={localizedHref(locale, item.path)}
+          aria-current={isActive(item.path) ? 'page' : undefined}
+          class:list={[
+            'block rounded-md px-3 py-2.5 text-sm font-semibold',
+            isActive(item.path) ? 'bg-slate-100 text-ink' : 'text-slate-600',
+          ]}
+        >
+          {t(locale, item.key)}
+        </a>
+      ))
+    }
+  </nav>
+</header>
+
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const menu = document.getElementById('mobile-nav');
+  toggle?.addEventListener('click', () => {
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    menu?.classList.toggle('hidden', expanded);
+  });
+  menu?.querySelectorAll('a').forEach((link) =>
+    link.addEventListener('click', () => {
+      toggle?.setAttribute('aria-expanded', 'false');
+      menu.classList.add('hidden');
+    }),
+  );
+</script>

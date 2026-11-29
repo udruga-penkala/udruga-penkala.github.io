@@ -1,0 +1,12 @@
+---
+import BlogDetailPage from '../../templates/BlogDetailPage.astro';
+import { getPostPaths, type BlogEntry } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return getPostPaths('hr');
+}
+
+const { entry } = Astro.props as { entry: BlogEntry };
+---
+
+<BlogDetailPage locale="hr" entry={entry} />

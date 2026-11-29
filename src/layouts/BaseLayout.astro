@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { switchLocalePath, t, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+}
+
+const { locale, title, description } = Astro.props;
+const pageTitle = title ? `${title} — Udruga Penkala` : 'Udruga Penkala';
+const alternate = (target: Locale) =>
+  Astro.site ? new URL(switchLocalePath(Astro.url.pathname, target), Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? t(locale, 'meta.description')} />
+    <link rel="canonical" href={alternate(locale)} />
+    <link rel="alternate" hreflang="hr" href={alternate('hr')} />
+    <link rel="alternate" hreflang="en" href={alternate('en')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-cream text-slate-900 antialiased">
+    <a href="#main" class="skip-link">{locale === 'hr' ? 'Preskoči na sadržaj' : 'Skip to content'}</a>
+    <Header locale={locale} />
+    <main id="main"><slot /></main>
+    <Footer locale={locale} />
+  </body>
+</html>

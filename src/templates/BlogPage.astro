@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogCard from '../components/BlogCard.astro';
+import FilterBar from '../components/FilterBar.astro';
+import { t, type Locale } from '../i18n/ui';
+import { getPosts } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const posts = await getPosts(locale);
+const categories = ['science', 'phd-guide', 'industry', 'news'] as const;
+---
+
+<BaseLayout locale={locale} title={t(locale, 'blog.title')} description={t(locale, 'blog.subtitle')}>
+  <section class="bg-ink py-16 text-white sm:py-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <p class="text-sm font-bold uppercase tracking-[0.2em] text-accent">{t(locale, 'blog.kicker')}</p>
+      <h1 class="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">{t(locale, 'blog.title')}</h1>
+      <p class="mt-6 max-w-2xl text-lg text-slate-300">{t(locale, 'blog.subtitle')}</p>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+    <FilterBar
+      label={t(locale, 'blog.all')}
+      target="#post-grid"
+      filters={[
+        { value: 'all', label: t(locale, 'blog.all') },
+        ...categories.map((category) => ({ value: category, label: t(locale, `blog.category.${category}`) })),
+      ]}
+    />
+    <div id="post-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post) => <BlogCard locale={locale} post={post} />)}
+    </div>
+  </div>
+</BaseLayout>

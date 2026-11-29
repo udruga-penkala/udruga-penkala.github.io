@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FilterBar from '../components/FilterBar.astro';
+import InitiativeCard from '../components/InitiativeCard.astro';
+import { t, type Locale } from '../i18n/ui';
+import { getInitiatives } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const initiatives = await getInitiatives(locale);
+const statuses = ['active', 'annual', 'completed'] as const;
+---
+
+<BaseLayout locale={locale} title={t(locale, 'initiatives.title')} description={t(locale, 'initiatives.subtitle')}>
+  <section class="bg-ink py-16 text-white sm:py-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <p class="text-sm font-bold uppercase tracking-[0.2em] text-accent">{t(locale, 'initiatives.kicker')}</p>
+      <h1 class="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
+        {t(locale, 'initiatives.title')}
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg text-slate-300">{t(locale, 'initiatives.subtitle')}</p>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+    <FilterBar
+      label={t(locale, 'initiatives.status.all')}
+      target="#initiative-grid"
+      filters={[
+        { value: 'all', label: t(locale, 'initiatives.status.all') },
+        ...statuses.map((status) => ({ value: status, label: t(locale, `status.${status}`) })),
+      ]}
+    />
+    <div id="initiative-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {initiatives.map((initiative) => <InitiativeCard locale={locale} initiative={initiative} />)}
+    </div>
+  </div>
+</BaseLayout>

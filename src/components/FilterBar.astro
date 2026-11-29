@@ -1,0 +1,54 @@
+---
+interface Filter {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  filters: Filter[];
+  /** CSS selector for the container holding items marked with `data-item-category`. */
+  target: string;
+  label: string;
+}
+
+const { filters, target, label } = Astro.props;
+---
+
+<div class="mb-8 flex flex-wrap gap-2" data-filter-root={target}>
+  <span class="sr-only">{label}</span>
+  {
+    filters.map((filter, index) => (
+      <button
+        type="button"
+        data-filter-value={filter.value}
+        aria-pressed={index === 0 ? 'true' : 'false'}
+        class="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-teal hover:text-teal aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+      >
+        {filter.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter-root]').forEach((root) => {
+    const container = document.querySelector<HTMLElement>(root.dataset.filterRoot || '');
+    if (!container) return;
+
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-filter-value]');
+    const items = container.querySelectorAll<HTMLElement>('[data-item-category]');
+
+    const apply = (value: string) => {
+      buttons.forEach((button) =>
+        button.setAttribute('aria-pressed', String(button.dataset.filterValue === value)),
+      );
+      items.forEach((item) =>
+        item.classList.toggle('is-hidden', value !== 'all' && item.dataset.itemCategory !== value),
+      );
+    };
+
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => apply(button.dataset.filterValue ?? 'all')),
+    );
+  });
+</script>

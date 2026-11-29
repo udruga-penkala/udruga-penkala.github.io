@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import YouTubeEmbed from '../components/YouTubeEmbed.astro';
+import { localizedHref, t, type Locale } from '../i18n/ui';
+import { categoryLabel, formatDate, readingTime, type BlogEntry } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  entry: BlogEntry;
+}
+
+const { locale, entry } = Astro.props;
+const { Content } = await render(entry);
+const { data } = entry;
+---
+
+<BaseLayout locale={locale} title={data.title} description={data.description}>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+    <a href={localizedHref(locale, 'blog')} class="text-sm font-bold text-teal hover:text-ink">
+      ← {t(locale, 'common.back')}
+    </a>
+
+    <header class="mt-8">
+      <span class="rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent">
+        {categoryLabel(locale, data.category)}
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">{data.title}</h1>
+      <p class="mt-5 text-lg text-slate-600">{data.description}</p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+        <span class="font-bold text-ink">{data.author}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate, locale)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{t(locale, 'common.minRead', { minutes: readingTime(entry.body) })}</span>
+      </div>
+    </header>
+
+    <img src={data.coverImage} alt="" class="mt-10 aspect-video w-full rounded-2xl object-cover shadow-sm" />
+
+    {
+      data.youtubeId && (
+        <section class="mt-10">
+          <YouTubeEmbed id={data.youtubeId} title={data.title} />
+        </section>
+      )
+    }
+
+    <div class="prose-content mt-10 rounded-2xl bg-white p-6 shadow-sm sm:p-10">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

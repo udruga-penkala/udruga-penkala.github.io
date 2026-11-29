@@ -1,0 +1,32 @@
+---
+import { switchLocalePath, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+
+<div class="flex items-center gap-1 rounded-full border border-slate-200 bg-white px-1.5 py-1 text-xs font-bold" aria-label="Language">
+  <a
+    href={switchLocalePath(pathname, 'hr')}
+    hreflang="hr"
+    lang="hr"
+    aria-current={locale === 'hr' ? 'page' : undefined}
+    class:list={['rounded-full px-2 py-1 transition', locale === 'hr' ? 'bg-ink text-white' : 'text-slate-500 hover:text-ink']}
+  >
+    HR
+  </a>
+  <span aria-hidden="true" class="text-slate-300">|</span>
+  <a
+    href={switchLocalePath(pathname, 'en')}
+    hreflang="en"
+    lang="en"
+    aria-current={locale === 'en' ? 'page' : undefined}
+    class:list={['rounded-full px-2 py-1 transition', locale === 'en' ? 'bg-ink text-white' : 'text-slate-500 hover:text-ink']}
+  >
+    EN
+  </a>
+</div>

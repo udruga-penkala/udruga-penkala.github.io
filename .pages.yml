@@ -1,0 +1,360 @@
+# Pages CMS configuration — https://app.pagescms.org
+# Frontmatter fields mirror the Zod schemas in src/content/config.ts.
+
+media:
+  - name: images
+    label: Uploads
+    input: public/images/uploads
+    output: /images/uploads
+    rename: safe
+    extensions: [jpg, jpeg, png, webp, svg, avif]
+
+content:
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    filename:
+      template: '{locale}/{title}.md'
+      field: create
+    fields:
+      - name: locale
+        label: Language
+        type: select
+        required: true
+        options:
+          values:
+            - name: hr
+              label: Croatian (HR)
+            - name: en
+              label: English (EN)
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Short description
+        type: text
+        required: true
+      - name: pubDate
+        label: Publication date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: author
+        label: Author
+        type: string
+        required: true
+      - name: category
+        label: Category
+        type: select
+        required: true
+        options:
+          values:
+            - name: science
+              label: Science
+            - name: phd-guide
+              label: PhD guide
+            - name: industry
+              label: Industry
+            - name: news
+              label: News
+      - name: coverImage
+        label: Cover image
+        type: image
+        required: true
+        options:
+          media: images
+          path: public/images/uploads
+      - name: youtubeId
+        label: YouTube video ID (optional)
+        type: string
+      - name: featured
+        label: Featured on homepage
+        type: boolean
+        default: false
+      - name: body
+        label: Article body
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+          path: public/images/uploads
+          rename: safe
+    view:
+      fields: [title, locale, category, pubDate, featured]
+      primary: title
+      sort: [pubDate, title]
+      search: [title, description]
+      default:
+        sort: pubDate
+        order: desc
+
+  - name: events
+    label: Events
+    type: collection
+    path: src/content/events
+    format: yaml-frontmatter
+    filename:
+      template: '{locale}/{title}.md'
+      field: create
+    fields:
+      - name: locale
+        label: Language
+        type: select
+        required: true
+        options:
+          values:
+            - name: hr
+              label: Croatian (HR)
+            - name: en
+              label: English (EN)
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Short description
+        type: text
+        required: true
+      - name: eventDate
+        label: Date and time (Europe/Zagreb)
+        type: date
+        required: true
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
+      - name: location
+        label: Location (e.g. Zagreb or Online)
+        type: string
+        required: true
+      - name: series
+        label: Series
+        type: select
+        required: true
+        options:
+          values:
+            - name: science-at-home
+              label: Science at Home
+            - name: academic-chats
+              label: Academic Chats
+            - name: workshop
+              label: Workshop
+            - name: roundtable
+              label: Roundtable
+            - name: other
+              label: Other
+      - name: registrationUrl
+        label: Registration URL (optional)
+        type: string
+      - name: youtubeId
+        label: Recording YouTube ID (optional)
+        type: string
+      - name: coverImage
+        label: Cover image
+        type: image
+        required: true
+        options:
+          media: images
+          path: public/images/uploads
+      - name: body
+        label: Event details
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+          path: public/images/uploads
+          rename: safe
+    view:
+      fields: [title, locale, eventDate, series, location]
+      primary: title
+      sort: [eventDate, title]
+      search: [title, description, location]
+      default:
+        sort: eventDate
+        order: asc
+
+  - name: initiatives
+    label: Initiatives
+    type: collection
+    path: src/content/initiatives
+    format: yaml-frontmatter
+    filename:
+      template: '{locale}/{title}.md'
+      field: create
+    fields:
+      - name: locale
+        label: Language
+        type: select
+        required: true
+        options:
+          values:
+            - name: hr
+              label: Croatian (HR)
+            - name: en
+              label: English (EN)
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: tagline
+        label: Tagline
+        type: string
+        required: true
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: status
+        label: Status
+        type: select
+        required: true
+        options:
+          values:
+            - name: active
+              label: Active
+            - name: annual
+              label: Annual
+            - name: completed
+              label: Completed
+      - name: externalUrl
+        label: External URL (optional)
+        type: string
+      - name: coverImage
+        label: Cover image
+        type: image
+        required: true
+        options:
+          media: images
+          path: public/images/uploads
+      - name: order
+        label: Display order
+        type: number
+        required: true
+        options:
+          min: 0
+      - name: body
+        label: Longer description
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+          path: public/images/uploads
+          rename: safe
+    view:
+      fields: [title, locale, status, order]
+      primary: title
+      sort: [order, title]
+      search: [title, tagline, summary]
+      default:
+        sort: order
+        order: asc
+
+  - name: pages
+    label: Page copy
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    filename:
+      template: '{locale}/{section}.md'
+      field: false
+    fields:
+      - name: locale
+        label: Language
+        type: select
+        required: true
+        options:
+          values:
+            - name: hr
+              label: Croatian (HR)
+            - name: en
+              label: English (EN)
+      - name: section
+        label: Page
+        type: select
+        required: true
+        options:
+          values:
+            - name: home
+              label: Homepage
+            - name: about
+              label: About
+            - name: join
+              label: Join / Contact
+      - name: title
+        label: Page title
+        type: string
+        required: true
+      - name: eyebrow
+        label: Eyebrow
+        type: string
+      - name: heading
+        label: Main heading
+        type: string
+      - name: lead
+        label: Lead paragraph
+        type: text
+      - name: primaryCtaLabel
+        label: Primary button label
+        type: string
+      - name: primaryCtaUrl
+        label: Primary button URL
+        type: string
+      - name: secondaryCtaLabel
+        label: Secondary button label
+        type: string
+      - name: secondaryCtaUrl
+        label: Secondary button URL
+        type: string
+      - name: missionTitle
+        label: Mission heading
+        type: string
+      - name: missionLead
+        label: Mission lead
+        type: text
+      - name: contactEmail
+        label: Contact email
+        type: string
+      - name: workingGroups
+        label: Working groups
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Group name
+            type: string
+          - name: description
+            label: Description
+            type: text
+      - name: team
+        label: Board / team
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Name
+            type: string
+          - name: role
+            label: Role
+            type: string
+          - name: bio
+            label: Short bio
+            type: string
+      - name: body
+        label: Additional copy
+        type: rich-text
+        options:
+          format: markdown
+          media: images
+          path: public/images/uploads
+          rename: safe
+    view:
+      fields: [title, locale, section]
+      primary: title
+      sort: [section, title]
+      search: [title, heading, lead]
+      default:
+        sort: section
+        order: asc

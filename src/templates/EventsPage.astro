@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EventCard from '../components/EventCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { t, type Locale } from '../i18n/ui';
+import { getEvents, splitEvents } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const events = await getEvents(locale);
+const { upcoming, past } = splitEvents(events);
+---
+
+<BaseLayout locale={locale} title={t(locale, 'events.title')} description={t(locale, 'events.title')}>
+  <section class="bg-ink py-16 text-white sm:py-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <p class="text-sm font-bold uppercase tracking-[0.2em] text-accent">{t(locale, 'events.kicker')}</p>
+      <h1 class="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
+        {t(locale, 'events.title')}
+      </h1>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section class="py-16 sm:py-20">
+      <SectionHeading locale={locale} title={t(locale, 'events.upcoming')} />
+      {
+        upcoming.length > 0 ? (
+          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {upcoming.map((event) => <EventCard locale={locale} event={event} />)}
+          </div>
+        ) : (
+          <p class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-slate-600">
+            {t(locale, 'events.empty')}
+          </p>
+        )
+      }
+    </section>
+
+    {
+      past.length > 0 && (
+        <section class="border-t border-slate-200 py-16 sm:py-20">
+          <SectionHeading locale={locale} title={t(locale, 'events.past')} />
+          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {past.map((event) => <EventCard locale={locale} event={event} />)}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
