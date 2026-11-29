@@ -70,6 +70,15 @@ Mutimir 2026 is already published with the real dates (27–28 December 2026), v
 3. Pages CMS reads `.pages.yml` from the repository root: four editors (Blog posts, Events, Initiatives, Page copy) and one media folder (`public/images/uploads` → `/images/uploads`). The mirrored structure pages are code-defined for now and will be moved into a content collection when their content is migrated.
 4. Editors can now create Markdown entries, choose HR or EN, upload images and change static page copy. Every save is a normal Git commit, which triggers a new deploy.
 
+## Deploy to GitHub Pages
+
+The repository includes `.github/workflows/deploy.yml`, which builds Astro with the Node version in `.nvmrc`, checks types, and publishes `dist/` as a Pages artifact.
+
+1. In the repository, go to **Settings → Pages → Build and deployment**.
+2. Set **Source** to **GitHub Actions** (not “Deploy from a branch” — that path runs Jekyll and fails for an Astro project).
+3. Push to `main`, or re-run the latest **Deploy Astro site to GitHub Pages** workflow. The site will be available at <https://udruga-penkala.github.io>.
+4. If you use a custom domain, add a repository variable `PUBLIC_SITE_URL` with the canonical URL so sitemap/canonical links are correct. Add `PUBLIC_WEB3FORMS_KEY` as a repository secret to enable the Join form.
+
 ## Deploy to Cloudflare Pages
 
 1. In Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, then select the repository.

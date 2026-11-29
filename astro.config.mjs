@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
-// Replace with the production domain (Cloudflare Pages custom domain).
-const site = process.env.PUBLIC_SITE_URL || 'https://udrugapenkala.example.com';
+// Set PUBLIC_SITE_URL to the production domain (GitHub Pages, Cloudflare, or a custom domain).
+const site = process.env.PUBLIC_SITE_URL || 'https://udruga-penkala.github.io';
 
 export default defineConfig({
   site,
