@@ -45,8 +45,8 @@ export const siteStructure: StructureNode[] = [
           { path: '/odbor-2025/', title: 'Odbor 2025.', titleEn: 'Board 2025' },
         ],
       },
-      { path: '/ukljuci-se/', title: 'Uključi se!', titleEn: 'Join us!' },
-      { path: '/podrzi-nas/', title: 'Podrži nas!', titleEn: 'Support us!' },
+      { path: '/ukljuci-se/', title: 'Uključi se', titleEn: 'Join us' },
+      { path: '/podrzi-nas/', title: 'Podrži nas', titleEn: 'Support us' },
       {
         path: '/partneri-sponzori-i-donatori/',
         title: 'Partneri, sponzori i donatori',
@@ -294,7 +294,7 @@ export const siteStructure: StructureNode[] = [
     lead: 'Nadolazeći događaji, Science@Home, akademske spike, okrugli stolovi i radionice.',
     leadEn: 'Upcoming events, Science@Home, Academic Chats, roundtables and workshops.',
     children: [
-      { path: '/nadolazeci/', title: 'Nadolazeći!', titleEn: 'Upcoming!' },
+      { path: '/nadolazeci/', title: 'Nadolazeći', titleEn: 'Upcoming' },
       { path: '/category/sciencehome/', title: 'Science@Home', titleEn: 'Science@Home' },
       {
         path: '/category/znanstvene-spike/',

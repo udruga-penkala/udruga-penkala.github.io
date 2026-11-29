@@ -55,11 +55,11 @@ const highlights = [
 ---
 
 <BaseLayout locale={locale} title={page.data.title} description={page.data.lead}>
-  <section class="relative overflow-hidden bg-ink text-white">
-    <div class="absolute inset-0 opacity-20" aria-hidden="true">
-      <div class="absolute -right-24 -top-32 h-96 w-96 rounded-full bg-teal blur-3xl"></div>
-      <div class="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-accent blur-3xl"></div>
-    </div>
+  <section
+    class="relative overflow-hidden bg-cover bg-center bg-ink text-white"
+    style="background-image: url('/images/hero.jpg')"
+  >
+    <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/20" aria-hidden="true"></div>
     <div class="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
       <p class="text-sm font-bold uppercase tracking-[0.2em] text-accent">
         {page.data.eyebrow ?? t(locale, 'home.eyebrow')}
